@@ -546,27 +546,33 @@ var modeCss = `
     --msgr-bubble-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.25);
     --msgr-wall: color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-pry) 70%, #000) 93%, ${ACCENT});
     --msgr-doodles: ${tile("#ffffff")};
+    --msgr-glow-a: 30%;
+    --msgr-glow-b: 22%;
   }
   body${LIGHT} {
     --msgr-ink: 0 0 0;
-    --msgr-surface: color-mix(in srgb, var(--dt_color-base-pry) 72%, transparent);
+    --msgr-surface: color-mix(in srgb, var(--dt_color-base-pry) 84%, transparent);
     --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.07);
     --msgr-lift: 0 4px 20px -4px rgb(20 24 36 / 0.16);
     --msgr-bubble-shadow: 0 1px 2px rgb(20 24 36 / 0.12);
-    --msgr-wall: color-mix(in srgb, var(--dt_color-base-sec) 96%, ${ACCENT});
+    --msgr-wall: color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-sec) 60%, #fff) 96%, ${ACCENT});
     --msgr-doodles: ${tile("#000000")};
+    --msgr-glow-a: 16%;
+    --msgr-glow-b: 12%;
   }
 `;
 var wallpaperCss = `
   .p-theme_background:not(.p-theme_background--contained) {
     background:
       var(--msgr-doodles) 0 0 / 360px 360px repeat,
-      radial-gradient(1100px 760px at 12% 8%, color-mix(in srgb, var(--msgr-glow-1, ${ACCENT}) 30%, transparent), transparent 62%),
-      radial-gradient(1000px 900px at 92% 96%, color-mix(in srgb, var(--msgr-glow-2, color-mix(in oklab, ${ACCENT} 55%, #d0306a)) 22%, transparent), transparent 60%),
+      radial-gradient(1100px 760px at 12% 8%, color-mix(in srgb, var(--msgr-glow-1, ${ACCENT}) var(--msgr-glow-a), transparent), transparent 62%),
+      radial-gradient(1000px 900px at 92% 96%, color-mix(in srgb, var(--msgr-glow-2, color-mix(in oklab, ${ACCENT} 55%, #d0306a)) var(--msgr-glow-b), transparent), transparent 60%),
       var(--msgr-wall) !important;
     background-blend-mode: soft-light, normal, normal, normal !important;
   }
   html .p-theme_background::after { background: transparent !important; }
+  /* Slack dims the background of an unfocused window; on a light wallpaper that reads as grey. */
+  .p-window--blurred .p-theme_background:not(#slick-none) { filter: none; }
   /* Slack lifts its light-mode panels with shadows that read as grey bands over the wallpaper. */
   .p-ia4_client .p-client_workspace__layout:not(#slick-none) { box-shadow: none; }
   .p-ia4_client .p-view_contents--primary:not(:has(.p-home_header--activity_inbox)) { box-shadow: none; }
@@ -629,7 +635,7 @@ var glassCss = `
     --msgr-own: linear-gradient(160deg, color-mix(in srgb, ${ACCENT} 92%, #fff), color-mix(in srgb, ${ACCENT} 78%, #000)) !important;
     --msgr-other: color-mix(in srgb, var(--dt_color-base-ter) 80%, transparent) !important;
   }
-  ${LIGHT} .p-message_pane { --msgr-other: color-mix(in srgb, var(--dt_color-base-pry) 94%, transparent) !important; }
+  ${LIGHT} .p-message_pane { --msgr-other: var(--dt_color-base-pry) !important; }
   .p-message_pane .slick-msgr-row .c-message_kit__gutter__right {
     box-shadow: var(--msgr-bubble-shadow);
   }
