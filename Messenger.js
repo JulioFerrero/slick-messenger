@@ -1015,6 +1015,9 @@ var bubbleCss = `
     width: 44px;
     height: 1px;
   }
+  ${ROW}.slick-msgr-first .c-reaction_bar {
+    padding-right: 40px;
+  }
   /* The time sits in the bottom-right corner; text makes room with the spacer above, cards and files need a line of their own. */
   ${ROW}.slick-msgr-first .c-message_kit__gutter__right:not(:has(.p-rich_text_block)),
   ${ROW}.slick-msgr-first .c-message_kit__gutter__right:has(.c-message_kit__attachments, .c-files_container, .p-section_block, .p-actions_block, .p-image_block) {
@@ -1530,6 +1533,10 @@ var Messenger = class extends import_slick.SlickPlugin {
     });
     void previews.load().then(() => previews.fetchDms()).catch((error) => this.log("could not load chat previews", error));
   }
+  hasReactions(channelId, ts) {
+    const list = this.api.redux.getRawState()?.reactions?.[`message-${ts}-${channelId}`];
+    return Array.isArray(list) && list.length > 0;
+  }
   patchBubbles() {
     this.api.patchComponent("Message", (Original) => (props) => {
       const msg = props.msg;
@@ -1543,7 +1550,7 @@ var Messenger = class extends import_slick.SlickPlugin {
         "slick-msgr-row",
         own ? "slick-msgr-own" : "slick-msgr-other",
         SERVICE_SUBTYPES.has(msg.subtype ?? "") && "slick-msgr-service",
-        (Number(msg.reply_count) > 0 || Array.isArray(msg.files) && msg.files.length > 0 || !!msg.attachments?.length) && "slick-msgr-tailless",
+        (Number(msg.reply_count) > 0 || Array.isArray(msg.files) && msg.files.length > 0 || this.hasReactions(props.channelId, msg.ts) || !!msg.attachments?.length) && "slick-msgr-tailless",
         !props.adjacent && "slick-msgr-first",
         props.channelId.startsWith("D") && "slick-msgr-dm",
         sender && `slick-msgr-c${colorIndex(sender)}`,

@@ -132,6 +132,11 @@ export default class Messenger extends SlickPlugin<typeof meta.settings> {
       .catch((error) => this.log('could not load chat previews', error));
   }
 
+  private hasReactions(channelId: string, ts: string) {
+    const list = this.api.redux.getRawState()?.reactions?.[`message-${ts}-${channelId}`];
+    return Array.isArray(list) && list.length > 0;
+  }
+
   private patchBubbles() {
     this.api.patchComponent<MessageProps>('Message', (Original) => (props) => {
       const msg = props.msg;
@@ -147,6 +152,7 @@ export default class Messenger extends SlickPlugin<typeof meta.settings> {
         SERVICE_SUBTYPES.has(msg.subtype ?? '') && 'slick-msgr-service',
         (Number(msg.reply_count) > 0 ||
           (Array.isArray(msg.files) && msg.files.length > 0) ||
+          this.hasReactions(props.channelId, msg.ts) ||
           !!msg.attachments?.length) &&
           'slick-msgr-tailless',
         !props.adjacent && 'slick-msgr-first',

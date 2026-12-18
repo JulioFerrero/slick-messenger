@@ -72,6 +72,9 @@ export const bubbleCss = `
     width: 44px;
     height: 1px;
   }
+  ${ROW}.slick-msgr-first .c-reaction_bar {
+    padding-right: 40px;
+  }
   /* The time sits in the bottom-right corner; text makes room with the spacer above, cards and files need a line of their own. */
   ${ROW}.slick-msgr-first .c-message_kit__gutter__right:not(:has(.p-rich_text_block)),
   ${ROW}.slick-msgr-first .c-message_kit__gutter__right:has(.c-message_kit__attachments, .c-files_container, .p-section_block, .p-actions_block, .p-image_block) {
