@@ -8,6 +8,7 @@ const MEDIA = `${PANE} .slick-msgr-media`;
 const SERVICE = `${PANE} .slick-msgr-service`;
 
 export const NAME_COLORS = ['#e17076', '#faa774', '#a695e7', '#7bc862', '#6ec9cb', '#65aadd', '#ee7aae'];
+const NAME_COLORS_LIGHT = ['#cc5049', '#d67722', '#955cdb', '#40a920', '#309eba', '#368ad1', '#c7508b'];
 
 export const bubbleCss = `
   @property --msgr-fs { syntax: '<length>'; inherits: true; initial-value: 15px; }
@@ -177,13 +178,19 @@ export const bubbleCss = `
     box-shadow: none !important;
     text-align: center;
   }
-  ${SERVICE} .c-message__body * { font-size: var(--msgr-fs) !important; justify-content: center; text-align: center !important; }
+  ${SERVICE} .c-message__body * { font-size: var(--msgr-fs) !important; justify-content: center; text-align: center !important; color: #fff !important; }
   ${SERVICE} .c-message__body time { display: none !important; }
 `;
 
-export const nameColorCss = NAME_COLORS.map(
-  (color, i) => `${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`,
-).join('\n');
+export const nameColorCss = [
+  ...NAME_COLORS.map(
+    (color, i) => `${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`,
+  ),
+  ...NAME_COLORS_LIGHT.map(
+    (color, i) =>
+      `.sk-client-theme--light ${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`,
+  ),
+].join('\n');
 
 export const railCss = `
   .p-client_workspace_wrapper { grid-template-columns: 56px minmax(0, 1fr) !important; }

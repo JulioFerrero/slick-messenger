@@ -1,0 +1,17 @@
+{
+  "name": "Graphite Day",
+  "description": "White panels with a graphite accent, made for the Messenger plugin.",
+  "mode": "light",
+  "vars": {
+    "--dt_color-theme-base-pry": "#3a3a3f",
+    "--dt_color-theme-base-sec": "#d6d7dc",
+    "--dt_color-theme-base-inv-pry": "#f2f2f4",
+    "--dt_color-theme-content-pry": "#1d1d20",
+    "--dt_color-theme-content-sec": "rgba(29,29,32,0.72)",
+    "--dt_color-theme-surf-pry": "rgba(0,0,0,0.04)",
+    "--msgr-glow-1": "#a9b8d2",
+    "--msgr-glow-2": "#d9b8ca",
+    "--msgr-badge": "#3a3a3f",
+    "--msgr-badge-fg": "#ffffff"
+  }
+}

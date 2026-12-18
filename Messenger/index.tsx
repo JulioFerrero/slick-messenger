@@ -1,7 +1,7 @@
 import { SlickPlugin, type SlackMessage } from '$slick';
 import * as meta from './meta.ts';
 import { createChatList, strings } from './chatlist/ChatList.tsx';
-import { glassCss, glassFilterSvg, wallpaperCss } from './glass.ts';
+import { glassCss, glassFilterSvg, modeCss, wallpaperCss } from './glass.ts';
 import { BallAvatars } from './avatars.ts';
 import { PreviewStore } from './chatlist/previews.ts';
 import {
@@ -56,6 +56,7 @@ export default class Messenger extends SlickPlugin<typeof meta.settings> {
     else if (this.config.slimRail) this.api.setStyle(railCss, 'rail');
     if (this.config.tabsOnHover) this.api.setStyle(tabsCss, 'tabs');
     if (this.config.roundComposer) this.api.setStyle(composerCss, 'composer');
+    this.api.setStyle(modeCss, 'mode');
     if (this.config.wallpaper) this.api.setStyle(wallpaperCss, 'wallpaper');
     if (this.config.ballAvatars) {
       this.api.setStyle(ballCss, 'balls');

@@ -7,10 +7,9 @@
 **Slack, made to look like a messaging app.** Chat bubbles, one chat list, glass panels over a wallpaper, and room
 for the conversation instead of the chrome. A user plugin for [Slick](https://github.com/3kh0/slick).
 
-| | |
+| Dark | Light |
 |---|---|
-| ![A channel with bubbles, a photo and reactions](docs/screenshots/channel.jpg) | ![A direct message with a photo](docs/screenshots/direct-message.jpg) |
-| ![The violet-night theme](docs/screenshots/violet-night.jpg) | ![The ember-night theme](docs/screenshots/ember-night.jpg) |
+| ![A channel in Graphite Night, with bubbles, a photo and reactions](docs/screenshots/dark.jpg) | ![A direct message in Graphite Day, with a photo](docs/screenshots/light.jpg) |
 
 <sub>Every name, message and photo in these screenshots is made up.</sub>
 
@@ -22,16 +21,17 @@ for the conversation instead of the chrome. A user plugin for [Slick](https://gi
    https://github.com/JulioFerrero/slick-messenger/blob/main/Messenger.js
    ```
 3. Restart Slick.
-4. For the full look, import a theme: Slick Settings -> Themes -> **Import theme JSON…**, then pick a file from
-   [`themes/`](themes).
+4. For the full look, import the theme that matches Slack's appearance (Preferences -> Appearance): Slick Settings
+   -> Themes -> **Import theme JSON…**, then pick a file from [`themes/`](themes).
 
 Slick checks the URL every few hours and updates the plugin when the file changes.
 
-| Theme | Accent |
+| Theme | Slack appearance |
 |---|---|
-| [`graphite-night.json`](themes/graphite-night.json) | Gray |
-| [`violet-night.json`](themes/violet-night.json) | Violet |
-| [`ember-night.json`](themes/ember-night.json) | Orange |
+| [`graphite-night.json`](themes/graphite-night.json) | Dark |
+| [`graphite-day.json`](themes/graphite-day.json) | Light |
+
+Slick applies a theme only while Slack is in its mode. Without a theme, the plugin still works on Slack's own colors.
 
 ## What it changes
 
@@ -40,13 +40,13 @@ Slick checks the URL every few hours and updates the plugin when the file change
 - **Media:** big photos and videos, as on a phone; join, leave and topic notices become small pills.
 - **Avatars:** 3D balls with initials for people without a photo and for channels.
 - **Less chrome:** no left rail, one search box, channel tabs only on hover, your picture at the top left.
+- **Dark and light:** the glass, wallpaper and name colors follow Slack's appearance.
 
 Each part has its own switch in Slick Settings -> Plugins -> Messenger. Labels follow Slack's language (English or
 Spanish).
 
 ## Limits
 
-- Made for dark themes: on a light one, your own bubbles can be hard to read.
 - Tested on Slick for macOS. Windows, Linux and the browser builds may need fixes.
 - It styles Slack's class names, which Slack changes often. If something breaks after a Slack update, open an
   [issue](https://github.com/JulioFerrero/slick-messenger/issues) with a screenshot.
@@ -63,7 +63,7 @@ bun run build:plugin /path/to/slick-messenger/Messenger
 
 The build writes `dist/plugins/Messenger.js`; install it from Slick Settings -> Plugins -> **Install plugin**.
 
-`tools/make-theme.py` rebuilds a theme from Slick's nord theme:
+`tools/make-theme.py` rebuilds Graphite Night from Slick's nord theme:
 
 ```sh
 python3 tools/make-theme.py /path/to/slick/themes/nord.json themes/graphite-night.json graphite

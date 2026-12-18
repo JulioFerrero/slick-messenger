@@ -1,8 +1,8 @@
-"""Builds Violet Night (a Telegram-like dark palette) from Slick's nord theme by mapping each colour."""
+"""Builds Graphite Night (a Telegram-like dark palette) from Slick's nord theme by mapping each colour."""
 import json, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
-accent = sys.argv[3] if len(sys.argv) > 3 else 'violet'
+accent = sys.argv[3] if len(sys.argv) > 3 else 'graphite'
 HEX = {
     '#2e3440': '#181818',  # base
     '#3b4252': '#212121',  # panels
@@ -37,18 +37,6 @@ RGB = {
 }
 
 ACCENTS = {
-    'violet': {
-        'name': 'Violet Night',
-        'hex': {'#81a1c1': '#8774e1', '#88c0d0': '#a594ff', '#5e81ac': '#6f5fd0', '#5677a0': '#6a5acd',
-                '#a3be8c': '#8774e1', '#8fbcbb': '#9a89ee'},
-        'rgb': {'129,161,193': '135,116,225', '136,192,208': '165,148,255'},
-    },
-    'ember': {
-        'name': 'Ember Night',
-        'hex': {'#81a1c1': '#e8772e', '#88c0d0': '#ffa25e', '#5e81ac': '#c9621f', '#5677a0': '#c25e1d',
-                '#a3be8c': '#e8772e', '#8fbcbb': '#f08c48', '#d08770': '#ffb27a'},
-        'rgb': {'129,161,193': '232,119,46', '136,192,208': '255,162,94'},
-    },
     'graphite': {
         'name': 'Graphite Night',
         'hex': {'#81a1c1': '#7d7d82', '#88c0d0': '#aeb9cc', '#5e81ac': '#6a6a70', '#5677a0': '#66666c',

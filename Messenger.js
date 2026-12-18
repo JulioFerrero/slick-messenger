@@ -487,11 +487,11 @@ var PLACES = [
   ["sparkle", 268, 262, 0, 0.55],
   ["star", 344, 360 - 140, -8, 0.6]
 ];
-var tile = () => {
+var tile = (stroke) => {
   const shapes = PLACES.map(
     ([name, x, y, rot, scale]) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${scale})">${DOODLES[name]}</g>`
   ).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" fill="none" stroke="${stroke}" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 var ACCENT = "var(--dt_color-theme-base-pry)";
@@ -501,7 +501,7 @@ var TINT = "color-mix(in srgb, var(--dt_color-base-ter) 44%, transparent)";
 var SHEEN = "linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.025) 35%, transparent 65%)";
 var BACKDROP = `url(#${GLASS_FILTER_ID}) saturate(1.8) brightness(1.06)`;
 var EDGES = "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 1.5px 0 0 rgb(255 110 90 / 0.22), inset -1.5px 0 0 rgb(110 150 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.25)";
-var LIFT = "0 10px 30px rgb(0 0 0 / 0.35)";
+var LIFT = "var(--msgr-lift)";
 var GLASS = `
     background: ${SHEEN}, ${TINT} !important;
     -webkit-backdrop-filter: ${BACKDROP};
@@ -532,13 +532,29 @@ var glassPanel = (selector, margin) => `
   }
 `;
 var COLUMN = "980px";
+var modeCss = `
+  body {
+    --msgr-ink: 255 255 255;
+    --msgr-lift: 0 10px 30px rgb(0 0 0 / 0.35);
+    --msgr-bubble-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.25);
+    --msgr-wall: color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-pry) 70%, #000) 93%, ${ACCENT});
+    --msgr-doodles: ${tile("#ffffff")};
+  }
+  body.sk-client-theme--light {
+    --msgr-ink: 0 0 0;
+    --msgr-lift: 0 8px 28px rgb(20 24 36 / 0.1);
+    --msgr-bubble-shadow: 0 1px 2px rgb(20 24 36 / 0.12);
+    --msgr-wall: color-mix(in srgb, var(--dt_color-base-sec) 96%, ${ACCENT});
+    --msgr-doodles: ${tile("#000000")};
+  }
+`;
 var wallpaperCss = `
   .p-theme_background:not(.p-theme_background--contained) {
     background:
-      ${tile()} 0 0 / 360px 360px repeat,
+      var(--msgr-doodles) 0 0 / 360px 360px repeat,
       radial-gradient(1100px 760px at 12% 8%, color-mix(in srgb, var(--msgr-glow-1, ${ACCENT}) 30%, transparent), transparent 62%),
       radial-gradient(1000px 900px at 92% 96%, color-mix(in srgb, var(--msgr-glow-2, color-mix(in oklab, ${ACCENT} 55%, #d0306a)) 22%, transparent), transparent 60%),
-      color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-pry) 70%, #000) 93%, ${ACCENT}) !important;
+      var(--msgr-wall) !important;
     background-blend-mode: soft-light, normal, normal, normal !important;
   }
   html .p-theme_background::after { background: transparent !important; }
@@ -584,7 +600,7 @@ var glassCss = `
     box-shadow: none !important;
   }
   .p-view_contents--primary [data-qa='channel_tab_bar'] [role='tab'][aria-selected='true']:not(#slick-none) {
-    background: rgb(255 255 255 / 0.1) !important;
+    background: rgb(var(--msgr-ink) / 0.1) !important;
   }
   .p-message_pane .slick-msgr-row { max-width: ${COLUMN}; margin-inline: auto; }
   .p-message_pane_input_inner { max-width: ${COLUMN}; margin-inline: auto; }
@@ -594,18 +610,19 @@ var glassCss = `
     --msgr-own: linear-gradient(160deg, color-mix(in srgb, ${ACCENT} 92%, #fff), color-mix(in srgb, ${ACCENT} 78%, #000)) !important;
     --msgr-other: color-mix(in srgb, var(--dt_color-base-ter) 80%, transparent) !important;
   }
+  .sk-client-theme--light .p-message_pane { --msgr-other: color-mix(in srgb, var(--dt_color-base-pry) 94%, transparent) !important; }
   .p-message_pane .slick-msgr-row .c-message_kit__gutter__right {
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.25);
+    box-shadow: var(--msgr-bubble-shadow);
   }
-  .p-message_pane .slick-msgr-own .c-message_kit__gutter__right { color: #fff; --msgr-own-fg: #fff; }
+  .p-message_pane .slick-msgr-own .c-message_kit__gutter__right { color: #fff; --msgr-own-fg: #fff; --msgr-time: rgb(255 255 255 / 0.68); }
   .p-message_pane .slick-msgr-own .c-timestamp__label { color: rgb(255 255 255 / 0.68) !important; }
   .p-message_pane .c-message_kit__avatar img,
   .p-message_pane .c-message_kit__avatar .c-base_icon { border-radius: 50% !important; }
 
   .p-top_nav__search__container {
     border-radius: 14px !important;
-    background: rgb(255 255 255 / 0.09) !important;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    background: rgb(var(--msgr-ink) / 0.09) !important;
+    box-shadow: inset 0 0 0 1px rgb(var(--msgr-ink) / 0.06);
   }
   .p-view_header .c-avatar img,
   .p-view_header .c-base_icon--image,
@@ -623,7 +640,7 @@ var glassCss = `
   .p-view_contents--secondary .c-message_kit__background:not(.c-message_kit__background--highlighted),
   .p-view_contents--secondary .p-threads_footer__input_container,
   .p-view_contents--secondary .p-threads_footer__input:not(#slick-none) { background: transparent !important; }
-  .c-message_kit__background--labels--broadcast:not(#slick-none) { background: rgb(255 255 255 / 0.04) !important; }
+  .c-message_kit__background--labels--broadcast:not(#slick-none) { background: rgb(var(--msgr-ink) / 0.04) !important; }
   .p-threads_view:not(#slick-none),
   .p-drafts_page:not(#slick-none),
   .p-sent_page:not(#slick-none),
@@ -635,7 +652,7 @@ var glassCss = `
   .p-view_sidebar--list:not(#slick-none),
   .p-home_header--activity_inbox:not(#slick-none),
   [data-qa='activity-item-container'] [data-activity-row-layout]:not(#slick-none) { background: transparent !important; }
-  [data-qa='activity-item-container']:hover [data-activity-row-layout]:not(#slick-none) { background: rgb(255 255 255 / 0.05) !important; }
+  [data-qa='activity-item-container']:hover [data-activity-row-layout]:not(#slick-none) { background: rgb(var(--msgr-ink) / 0.05) !important; }
   [data-qa='search_view'] > div:first-child:not(#slick-none),
   [data-qa='search_view'] div:has(> [data-qa='search_filters']):not(#slick-none) {
     background: color-mix(in srgb, var(--dt_color-base-pry) 70%, transparent) !important;
@@ -654,7 +671,7 @@ var glassCss = `
   .p-sent_page_item:not(#slick-none),
   .p-drafts_page__draft:not(#slick-none) { background: transparent !important; }
   .p-sent_page_item:hover:not(#slick-none),
-  .p-drafts_page__draft:hover:not(#slick-none) { background: rgb(255 255 255 / 0.05) !important; }
+  .p-drafts_page__draft:hover:not(#slick-none) { background: rgb(var(--msgr-ink) / 0.05) !important; }
   .p-threads_view .c-virtual_list__item > * { max-width: ${COLUMN}; margin-inline: auto; }
   .p-threads_view .p-multi_thread_background:not(#slick-none) {
     background: color-mix(in srgb, var(--dt_color-base-ter) 55%, transparent) !important;
@@ -666,7 +683,7 @@ var glassCss = `
 
   .slick-cl__avatar, .slick-cl__avatar img { border-radius: 50% !important; }
   .slick-cl__row--active { background: ${ACCENT} !important; }
-  .slick-cl__row--active, .slick-cl__row--active .slick-cl__time, .slick-cl__row--active .slick-cl__preview { color: #fff !important; }
+  .slick-cl__row--active, .slick-cl__row--active .slick-cl__time, .slick-cl__row--active .slick-cl__preview, .slick-cl__row--active .slick-cl__sender { color: #fff !important; }
   .slick-cl__badge { background: var(--msgr-badge, ${ACCENT}) !important; color: var(--msgr-badge-fg, #fff) !important; }
   .slick-cl__badge--muted { background: color-mix(in srgb, var(--cl-fg) 28%, transparent) !important; }
   .slick-cl__row--active .slick-cl__badge { background: #fff !important; color: ${ACCENT} !important; }
@@ -676,7 +693,7 @@ var glassCss = `
     gap: 0;
     border: 0;
     border-radius: 14px;
-    background: rgb(255 255 255 / 0.06);
+    background: rgb(var(--msgr-ink) / 0.06);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -687,7 +704,7 @@ var glassCss = `
     border-radius: 11px;
     white-space: nowrap;
   }
-  .slick-cl__folder--on { background: rgb(255 255 255 / 0.1); color: var(--cl-fg); }
+  .slick-cl__folder--on { background: rgb(var(--msgr-ink) / 0.1); color: var(--cl-fg); }
 `;
 
 // avatars.ts
@@ -952,6 +969,7 @@ var PHOTO = `${PANE} .slick-msgr-photo`;
 var MEDIA = `${PANE} .slick-msgr-media`;
 var SERVICE = `${PANE} .slick-msgr-service`;
 var NAME_COLORS = ["#e17076", "#faa774", "#a695e7", "#7bc862", "#6ec9cb", "#65aadd", "#ee7aae"];
+var NAME_COLORS_LIGHT = ["#cc5049", "#d67722", "#955cdb", "#40a920", "#309eba", "#368ad1", "#c7508b"];
 var bubbleCss = `
   @property --msgr-fs { syntax: '<length>'; inherits: true; initial-value: 15px; }
   .p-message_pane {
@@ -1120,12 +1138,17 @@ var bubbleCss = `
     box-shadow: none !important;
     text-align: center;
   }
-  ${SERVICE} .c-message__body * { font-size: var(--msgr-fs) !important; justify-content: center; text-align: center !important; }
+  ${SERVICE} .c-message__body * { font-size: var(--msgr-fs) !important; justify-content: center; text-align: center !important; color: #fff !important; }
   ${SERVICE} .c-message__body time { display: none !important; }
 `;
-var nameColorCss = NAME_COLORS.map(
-  (color, i) => `${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`
-).join("\n");
+var nameColorCss = [
+  ...NAME_COLORS.map(
+    (color, i) => `${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`
+  ),
+  ...NAME_COLORS_LIGHT.map(
+    (color, i) => `.sk-client-theme--light ${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`
+  )
+].join("\n");
 var railCss = `
   .p-client_workspace_wrapper { grid-template-columns: 56px minmax(0, 1fr) !important; }
   .p-tab_rail { width: 56px !important; row-gap: 8px !important; }
@@ -1465,6 +1488,7 @@ var Messenger = class extends import_slick.SlickPlugin {
     else if (this.config.slimRail) this.api.setStyle(railCss, "rail");
     if (this.config.tabsOnHover) this.api.setStyle(tabsCss, "tabs");
     if (this.config.roundComposer) this.api.setStyle(composerCss, "composer");
+    this.api.setStyle(modeCss, "mode");
     if (this.config.wallpaper) this.api.setStyle(wallpaperCss, "wallpaper");
     if (this.config.ballAvatars) {
       this.api.setStyle(ballCss, "balls");
