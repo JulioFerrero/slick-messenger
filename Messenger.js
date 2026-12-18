@@ -500,6 +500,7 @@ var tile = (stroke) => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 var ACCENT = "var(--dt_color-theme-base-pry)";
+var LIGHT = ":is(.sk-client-theme--light, .sk-client-theme--light-inverted-sidebar)";
 var GLASS_FILTER_ID = "slick-msgr-glass";
 var glassFilterSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${GLASS_FILTER_ID}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="-3" dy="-1" result="rs0"/><feMerge result="rs"><feMergeNode in="r"/><feMergeNode in="rs0"/></feMerge><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset in="b" dx="3" dy="1" result="bs0"/><feMerge result="bs"><feMergeNode in="b"/><feMergeNode in="bs0"/></feMerge><feBlend in="rs" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bs" mode="screen"/></filter></svg>`;
 var SURFACE = "var(--msgr-surface)";
@@ -546,7 +547,7 @@ var modeCss = `
     --msgr-wall: color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-pry) 70%, #000) 93%, ${ACCENT});
     --msgr-doodles: ${tile("#ffffff")};
   }
-  body.sk-client-theme--light {
+  body${LIGHT} {
     --msgr-ink: 0 0 0;
     --msgr-surface: color-mix(in srgb, var(--dt_color-base-pry) 72%, transparent);
     --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.07);
@@ -566,6 +567,17 @@ var wallpaperCss = `
     background-blend-mode: soft-light, normal, normal, normal !important;
   }
   html .p-theme_background::after { background: transparent !important; }
+  /* Slack lifts its light-mode panels with shadows that read as grey bands over the wallpaper. */
+  .p-ia4_client .p-client_workspace__layout:not(#slick-none) { box-shadow: none; }
+  .p-ia4_client .p-view_contents--primary:not(:has(.p-home_header--activity_inbox)) { box-shadow: none; }
+  /* The top bar is see-through, so in light mode its ink is dark instead of Slack's white-on-theme. */
+  body${LIGHT} .p-ia4_top_nav,
+  body${LIGHT} .slick-cl__actions {
+    --dt_color-theme-content-inv-pry: var(--dt_color-content-pry);
+    --dt_color-theme-surf-inv-pry: rgb(0 0 0 / 0.07);
+    --dt_color-theme-surf-inv-pry-hover: rgb(0 0 0 / 0.05);
+    --dt_color-theme-surf-inv-sec: rgb(0 0 0 / 0.04);
+  }
   .p-client_workspace__tabpanel { background: transparent !important; border-color: transparent !important; }
   .p-view_contents--primary,
   .p-view_contents--primary .p-message_pane,
@@ -617,7 +629,7 @@ var glassCss = `
     --msgr-own: linear-gradient(160deg, color-mix(in srgb, ${ACCENT} 92%, #fff), color-mix(in srgb, ${ACCENT} 78%, #000)) !important;
     --msgr-other: color-mix(in srgb, var(--dt_color-base-ter) 80%, transparent) !important;
   }
-  .sk-client-theme--light .p-message_pane { --msgr-other: color-mix(in srgb, var(--dt_color-base-pry) 94%, transparent) !important; }
+  ${LIGHT} .p-message_pane { --msgr-other: color-mix(in srgb, var(--dt_color-base-pry) 94%, transparent) !important; }
   .p-message_pane .slick-msgr-row .c-message_kit__gutter__right {
     box-shadow: var(--msgr-bubble-shadow);
   }
@@ -981,7 +993,7 @@ var PHOTO = `${PANE} .slick-msgr-photo`;
 var MEDIA = `${PANE} .slick-msgr-media`;
 var SERVICE = `${PANE} .slick-msgr-service`;
 var NAME_COLORS = ["#e17076", "#faa774", "#a695e7", "#7bc862", "#6ec9cb", "#65aadd", "#ee7aae"];
-var NAME_COLORS_LIGHT = ["#cc5049", "#d67722", "#955cdb", "#40a920", "#309eba", "#368ad1", "#c7508b"];
+var NAME_COLORS_LIGHT = ["#ca4841", "#ae611c", "#9156da", "#328519", "#277f96", "#2b79bb", "#c44685"];
 var bubbleCss = `
   @property --msgr-fs { syntax: '<length>'; inherits: true; initial-value: 15px; }
   .p-message_pane {
@@ -1174,7 +1186,7 @@ var nameColorCss = [
     (color, i) => `${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`
   ),
   ...NAME_COLORS_LIGHT.map(
-    (color, i) => `.sk-client-theme--light ${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`
+    (color, i) => `${LIGHT} ${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`
   )
 ].join("\n");
 var railCss = `
@@ -1372,7 +1384,7 @@ var chatListCss = `
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: var(--dt_color-theme-content-pry, var(--cl-fg));
+    color: var(--dt_color-theme-content-inv-pry, var(--cl-fg));
     cursor: pointer;
   }
   .slick-cl__icon:hover { background: var(--dt_color-theme-surf-inv-pry, var(--cl-hover)); }

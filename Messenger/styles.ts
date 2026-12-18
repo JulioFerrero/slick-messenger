@@ -1,3 +1,4 @@
+import { LIGHT } from './glass.ts';
 const PANE = '.p-message_pane';
 const ROW = `${PANE} .slick-msgr-row`;
 const OWN = `${PANE} .slick-msgr-own`;
@@ -11,7 +12,8 @@ const MEDIA = `${PANE} .slick-msgr-media`;
 const SERVICE = `${PANE} .slick-msgr-service`;
 
 export const NAME_COLORS = ['#e17076', '#faa774', '#a695e7', '#7bc862', '#6ec9cb', '#65aadd', '#ee7aae'];
-const NAME_COLORS_LIGHT = ['#cc5049', '#d67722', '#955cdb', '#40a920', '#309eba', '#368ad1', '#c7508b'];
+// Same hues as Telegram's light names, darkened to at least 4.6:1 on a white bubble.
+const NAME_COLORS_LIGHT = ['#ca4841', '#ae611c', '#9156da', '#328519', '#277f96', '#2b79bb', '#c44685'];
 
 export const bubbleCss = `
   @property --msgr-fs { syntax: '<length>'; inherits: true; initial-value: 15px; }
@@ -206,8 +208,7 @@ export const nameColorCss = [
     (color, i) => `${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`,
   ),
   ...NAME_COLORS_LIGHT.map(
-    (color, i) =>
-      `.sk-client-theme--light ${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`,
+    (color, i) => `${LIGHT} ${PANE} .slick-msgr-c${i} .c-message__sender_button { color: ${color} !important; }`,
   ),
 ].join('\n');
 
@@ -411,7 +412,7 @@ export const chatListCss = `
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: var(--dt_color-theme-content-pry, var(--cl-fg));
+    color: var(--dt_color-theme-content-inv-pry, var(--cl-fg));
     cursor: pointer;
   }
   .slick-cl__icon:hover { background: var(--dt_color-theme-surf-inv-pry, var(--cl-hover)); }

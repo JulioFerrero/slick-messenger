@@ -60,6 +60,8 @@ const tile = (stroke: string) => {
 };
 
 const ACCENT = 'var(--dt_color-theme-base-pry)';
+// Slack's light mode is one of two body classes; the second keeps a dark sidebar in stock themes.
+export const LIGHT = ':is(.sk-client-theme--light, .sk-client-theme--light-inverted-sidebar)';
 export const GLASS_FILTER_ID = 'slick-msgr-glass';
 
 // Blurs what is behind the glass and pulls red and blue apart (chromatic aberration); the unshifted channel fills the strip an offset leaves empty at the edges.
@@ -113,7 +115,7 @@ export const modeCss = `
     --msgr-wall: color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-pry) 70%, #000) 93%, ${ACCENT});
     --msgr-doodles: ${tile('#ffffff')};
   }
-  body.sk-client-theme--light {
+  body${LIGHT} {
     --msgr-ink: 0 0 0;
     --msgr-surface: color-mix(in srgb, var(--dt_color-base-pry) 72%, transparent);
     --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.07);
@@ -134,6 +136,17 @@ export const wallpaperCss = `
     background-blend-mode: soft-light, normal, normal, normal !important;
   }
   html .p-theme_background::after { background: transparent !important; }
+  /* Slack lifts its light-mode panels with shadows that read as grey bands over the wallpaper. */
+  .p-ia4_client .p-client_workspace__layout:not(#slick-none) { box-shadow: none; }
+  .p-ia4_client .p-view_contents--primary:not(:has(.p-home_header--activity_inbox)) { box-shadow: none; }
+  /* The top bar is see-through, so in light mode its ink is dark instead of Slack's white-on-theme. */
+  body${LIGHT} .p-ia4_top_nav,
+  body${LIGHT} .slick-cl__actions {
+    --dt_color-theme-content-inv-pry: var(--dt_color-content-pry);
+    --dt_color-theme-surf-inv-pry: rgb(0 0 0 / 0.07);
+    --dt_color-theme-surf-inv-pry-hover: rgb(0 0 0 / 0.05);
+    --dt_color-theme-surf-inv-sec: rgb(0 0 0 / 0.04);
+  }
   .p-client_workspace__tabpanel { background: transparent !important; border-color: transparent !important; }
   .p-view_contents--primary,
   .p-view_contents--primary .p-message_pane,
@@ -186,7 +199,7 @@ export const glassCss = `
     --msgr-own: linear-gradient(160deg, color-mix(in srgb, ${ACCENT} 92%, #fff), color-mix(in srgb, ${ACCENT} 78%, #000)) !important;
     --msgr-other: color-mix(in srgb, var(--dt_color-base-ter) 80%, transparent) !important;
   }
-  .sk-client-theme--light .p-message_pane { --msgr-other: color-mix(in srgb, var(--dt_color-base-pry) 94%, transparent) !important; }
+  ${LIGHT} .p-message_pane { --msgr-other: color-mix(in srgb, var(--dt_color-base-pry) 94%, transparent) !important; }
   .p-message_pane .slick-msgr-row .c-message_kit__gutter__right {
     box-shadow: var(--msgr-bubble-shadow);
   }
