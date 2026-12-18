@@ -500,7 +500,7 @@ var tile = (stroke) => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 var ACCENT = "var(--dt_color-theme-base-pry)";
-var LIGHT = ":is(.sk-client-theme--light, .sk-client-theme--light-inverted-sidebar)";
+var LIGHT = "body:not(.sk-client-theme--dark)";
 var GLASS_FILTER_ID = "slick-msgr-glass";
 var glassFilterSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${GLASS_FILTER_ID}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="-3" dy="-1" result="rs0"/><feMerge result="rs"><feMergeNode in="r"/><feMergeNode in="rs0"/></feMerge><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset in="b" dx="3" dy="1" result="bs0"/><feMerge result="bs"><feMergeNode in="b"/><feMergeNode in="bs0"/></feMerge><feBlend in="rs" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bs" mode="screen"/></filter></svg>`;
 var SURFACE = "var(--msgr-surface)";
@@ -549,7 +549,7 @@ var modeCss = `
     --msgr-glow-a: 30%;
     --msgr-glow-b: 22%;
   }
-  body${LIGHT} {
+  ${LIGHT} {
     --msgr-ink: 0 0 0;
     --msgr-surface: color-mix(in srgb, var(--dt_color-base-pry) 84%, transparent);
     --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.07);
@@ -577,8 +577,8 @@ var wallpaperCss = `
   .p-ia4_client .p-client_workspace__layout:not(#slick-none) { box-shadow: none; }
   .p-ia4_client .p-view_contents--primary:not(:has(.p-home_header--activity_inbox)) { box-shadow: none; }
   /* The top bar is see-through, so in light mode its ink is dark instead of Slack's white-on-theme. */
-  body${LIGHT} .p-ia4_top_nav,
-  body${LIGHT} .slick-cl__actions {
+  ${LIGHT} .p-ia4_top_nav,
+  ${LIGHT} .slick-cl__actions {
     --dt_color-theme-content-inv-pry: var(--dt_color-content-pry);
     --dt_color-theme-surf-inv-pry: rgb(0 0 0 / 0.07);
     --dt_color-theme-surf-inv-pry-hover: rgb(0 0 0 / 0.05);
