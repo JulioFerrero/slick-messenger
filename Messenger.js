@@ -1422,6 +1422,7 @@ var chatListCss = `
     cursor: pointer;
     outline: none;
   }
+  .slick-cl__row + .slick-cl__row { margin-top: 3px; }
   .slick-cl__row:hover, .slick-cl__row:focus-visible { background: var(--cl-hover); }
   .slick-cl__row--active, .slick-cl__row--active:hover { background: var(--cl-accent); }
   .slick-cl__row--active .slick-cl__preview, .slick-cl__row--active .slick-cl__time { color: color-mix(in srgb, #fff 80%, transparent); }
