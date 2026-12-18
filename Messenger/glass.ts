@@ -65,14 +65,13 @@ export const GLASS_FILTER_ID = 'slick-msgr-glass';
 // Blurs what is behind the glass and pulls red and blue apart (chromatic aberration); the unshifted channel fills the strip an offset leaves empty at the edges.
 export const glassFilterSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${GLASS_FILTER_ID}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="-3" dy="-1" result="rs0"/><feMerge result="rs"><feMergeNode in="r"/><feMergeNode in="rs0"/></feMerge><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset in="b" dx="3" dy="1" result="bs0"/><feMerge result="bs"><feMergeNode in="b"/><feMergeNode in="bs0"/></feMerge><feBlend in="rs" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bs" mode="screen"/></filter></svg>`;
 
-const TINT = 'color-mix(in srgb, var(--dt_color-base-ter) 44%, transparent)';
-const SHEEN = 'linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.025) 35%, transparent 65%)';
+// One surface for every floating piece (sidebar, header, search, composer); modeCss sets the values.
+const SURFACE = 'var(--msgr-surface)';
 const BACKDROP = `url(#${GLASS_FILTER_ID}) saturate(1.8) brightness(1.06)`;
-const EDGES =
-  'inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 1.5px 0 0 rgb(255 110 90 / 0.22), inset -1.5px 0 0 rgb(110 150 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.25)';
+const EDGES = 'var(--msgr-edges)';
 const LIFT = 'var(--msgr-lift)';
 const GLASS = `
-    background: ${SHEEN}, ${TINT} !important;
+    background: ${SURFACE} !important;
     -webkit-backdrop-filter: ${BACKDROP};
     backdrop-filter: ${BACKDROP};
     box-shadow: ${LIFT}, ${EDGES};
@@ -94,7 +93,7 @@ const glassPanel = (selector: string, margin: string) => `
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: ${SHEEN}, ${TINT};
+    background: ${SURFACE};
     -webkit-backdrop-filter: ${BACKDROP};
     backdrop-filter: ${BACKDROP};
     box-shadow: ${EDGES};
@@ -107,14 +106,18 @@ const COLUMN = '980px';
 export const modeCss = `
   body {
     --msgr-ink: 255 255 255;
-    --msgr-lift: 0 10px 30px rgb(0 0 0 / 0.35);
+    --msgr-surface: color-mix(in srgb, var(--dt_color-base-ter) 62%, transparent);
+    --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    --msgr-lift: 0 4px 20px -4px rgb(0 0 0 / 0.48);
     --msgr-bubble-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.25);
     --msgr-wall: color-mix(in srgb, color-mix(in srgb, var(--dt_color-base-pry) 70%, #000) 93%, ${ACCENT});
     --msgr-doodles: ${tile('#ffffff')};
   }
   body.sk-client-theme--light {
     --msgr-ink: 0 0 0;
-    --msgr-lift: 0 8px 28px rgb(20 24 36 / 0.1);
+    --msgr-surface: color-mix(in srgb, var(--dt_color-base-pry) 72%, transparent);
+    --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.07);
+    --msgr-lift: 0 4px 20px -4px rgb(20 24 36 / 0.16);
     --msgr-bubble-shadow: 0 1px 2px rgb(20 24 36 / 0.12);
     --msgr-wall: color-mix(in srgb, var(--dt_color-base-sec) 96%, ${ACCENT});
     --msgr-doodles: ${tile('#000000')};
@@ -165,7 +168,6 @@ export const glassCss = `
     margin-inline: auto;
     padding: 4px 8px;
     border-radius: 999px;
-    background: ${SHEEN}, color-mix(in srgb, var(--dt_color-base-pry) 72%, transparent) !important;
   }
   .p-view_contents--primary [data-qa='channel_tab_bar'] [role='tab']:not(#slick-none) {
     height: 30px;
@@ -178,7 +180,7 @@ export const glassCss = `
   }
   .p-message_pane .slick-msgr-row { max-width: ${COLUMN}; margin-inline: auto; }
   .p-message_pane_input_inner { max-width: ${COLUMN}; margin-inline: auto; }
-  .p-message_pane_input_inner .p-message_input__input_container_unstyled { ${GLASS} border: 0 !important; }
+  .p-message_pane_input_inner .p-message_input__input_container_unstyled:not(#slick-none) { ${GLASS} border: 0 !important; }
 
   .p-message_pane {
     --msgr-own: linear-gradient(160deg, color-mix(in srgb, ${ACCENT} 92%, #fff), color-mix(in srgb, ${ACCENT} 78%, #000)) !important;
@@ -194,10 +196,11 @@ export const glassCss = `
   .p-message_pane .c-message_kit__avatar img,
   .p-message_pane .c-message_kit__avatar .c-base_icon { border-radius: 50% !important; }
 
-  .p-top_nav__search__container {
+  .p-window--blurred .p-ia4_client .p-ia4_top_nav:not(#slick-none) { opacity: 1; }
+  .p-top_nav__search__container:not(#slick-none) {
+    ${GLASS}
+    border: 0 !important;
     border-radius: 999px !important;
-    background: rgb(var(--msgr-ink) / 0.09) !important;
-    box-shadow: inset 0 0 0 1px rgb(var(--msgr-ink) / 0.06);
   }
   .p-view_header .c-avatar img,
   .p-view_header .c-base_icon--image,
@@ -253,7 +256,7 @@ export const glassCss = `
     border-radius: 16px;
   }
   .p-threads_view .p-multi_thread_background .c-message_kit__background:not(.c-message_kit__background--hovered):not(#slick-none) { background: transparent !important; }
-  .p-view_contents--secondary .p-threads_footer__input .p-message_input__input_container_unstyled { ${GLASS} border: 0 !important; }
+  .p-view_contents--secondary .p-threads_footer__input .p-message_input__input_container_unstyled:not(#slick-none) { ${GLASS} border: 0 !important; }
   .p-top_nav__search { border-radius: 999px !important; }
 
   .slick-cl__avatar, .slick-cl__avatar img { border-radius: 50% !important; }

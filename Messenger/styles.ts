@@ -307,13 +307,13 @@ const SEND_ICON = `data:image/svg+xml,${encodeURIComponent(
 export const composerCss = `
   .p-message_input__input_container_unstyled.c-wysiwyg_container {
     padding: 4px !important;
-    border-radius: 24px !important;
+    border-radius: 26px !important;
     border-color: transparent !important;
     background: color-mix(in srgb, var(--dt_color-content-pry) 7%, var(--dt_color-base-pry)) !important;
     box-shadow: 0 1px 6px rgb(0 0 0 / 0.18);
   }
   .p-message_input__input_container_unstyled .c-wysiwyg_container__formatting {
-    border-radius: 20px 20px 0 0 !important;
+    border-radius: 22px 22px 0 0 !important;
     background: transparent !important;
     padding-left: 8px;
   }
