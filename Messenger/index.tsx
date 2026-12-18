@@ -105,11 +105,16 @@ export default class Messenger extends SlickPlugin<typeof meta.settings> {
       userName,
     );
     this.previews = previews;
+    let slackIcon: React.ComponentType<{ name: string; size?: string }> | undefined;
+    void this.api
+      .waitForComponent<{ name: string; size?: string }>('SvgIconPrimitive')
+      .then((icon) => (slackIcon = icon));
     const ChatList = createChatList({
       redux: this.api.redux,
       previews,
       selfId: () => this.api.members.getCurrentMemberId(),
       balls: !!this.config.ballAvatars,
+      slackIcon: () => slackIcon,
     });
     this.api.patchComponent('ChannelSidebar', () => () => <ChatList />);
     // One search: Slack's, without the workspace name in its placeholder.

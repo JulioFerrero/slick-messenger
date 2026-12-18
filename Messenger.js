@@ -273,13 +273,18 @@ var avatar = (m) => m?.profile?.image_72 || m?.profile?.image_48 || void 0;
 var ICONS = {
   compose: "M17.3 3.3a1.8 1.8 0 0 1 2.55 0l.85.85a1.8 1.8 0 0 1 0 2.55l-8.6 8.6a1 1 0 0 1-.47.27l-3.4.85a.6.6 0 0 1-.73-.73l.85-3.4a1 1 0 0 1 .27-.47l8.68-8.52Zm1.48 1.06a.3.3 0 0 0-.42 0l-8.5 8.5-.45 1.78 1.78-.45 8.5-8.5a.3.3 0 0 0 0-.42l-.91-.91ZM4 6.75A1.75 1.75 0 0 1 5.75 5H11a.75.75 0 0 1 0 1.5H5.75a.25.25 0 0 0-.25.25v11.5c0 .14.11.25.25.25h11.5a.25.25 0 0 0 .25-.25V13a.75.75 0 0 1 1.5 0v5.25A1.75 1.75 0 0 1 17.25 20H5.75A1.75 1.75 0 0 1 4 18.25V6.75Z",
   threads: "M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9.6l-3.9 3.4A1 1 0 0 1 4 18.65V5.5Zm2.5-1a1 1 0 0 0-1 1v12.05l3.4-2.97a1 1 0 0 1 .66-.24h7.94a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-11Z",
-  drafts: "M3.4 3.3a.75.75 0 0 1 .82-.12l16.5 8a.75.75 0 0 1 0 1.36l-16.5 8a.75.75 0 0 1-1.04-.9L5.6 12 3.18 4.36a.75.75 0 0 1 .22-1.06ZM6.95 12.75l-1.9 6.03L18.04 12 5.05 5.22l1.9 6.03H13a.75.75 0 0 1 0 1.5H6.95Z",
+  "paper-plane": "M3.4 3.3a.75.75 0 0 1 .82-.12l16.5 8a.75.75 0 0 1 0 1.36l-16.5 8a.75.75 0 0 1-1.04-.9L5.6 12 3.18 4.36a.75.75 0 0 1 .22-1.06ZM6.95 12.75l-1.9 6.03L18.04 12 5.05 5.22l1.9 6.03H13a.75.75 0 0 1 0 1.5H6.95Z",
   lock: "M12 3a4 4 0 0 0-4 4v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a4 4 0 0 0-4-4Zm2.5 6h-5V7a2.5 2.5 0 0 1 5 0v2Z",
-  mute: "M12 4a1 1 0 0 0-1.6-.8L6.7 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2.7l3.7 2.8A1 1 0 0 0 12 20V4Zm4.3 4.3a1 1 0 0 1 1.4 0L19 9.6l1.3-1.3a1 1 0 1 1 1.4 1.4L20.4 11l1.3 1.3a1 1 0 0 1-1.4 1.4L19 12.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3-1.3-1.3a1 1 0 0 1 0-1.4Z"
+  "notifications-off": "M12 4a1 1 0 0 0-1.6-.8L6.7 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2.7l3.7 2.8A1 1 0 0 0 12 20V4Zm4.3 4.3a1 1 0 0 1 1.4 0L19 9.6l1.3-1.3a1 1 0 1 1 1.4 1.4L20.4 11l1.3 1.3a1 1 0 0 1-1.4 1.4L19 12.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3-1.3-1.3a1 1 0 0 1 0-1.4Z"
 };
 var Icon = ({ d, size = 18 }) => /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { fill: "currentColor", d }));
 var currentTeam = () => location.pathname.split("/")[2] ?? "";
-function createChatList({ redux, previews, selfId, balls }) {
+function createChatList({ redux, previews, selfId, balls, slackIcon }) {
+  function Glyph({ name, size }) {
+    const Native = slackIcon?.();
+    if (Native) return /* @__PURE__ */ React.createElement(Native, { name, size: String(size) });
+    return /* @__PURE__ */ React.createElement(Icon, { d: ICONS[name] ?? "", size });
+  }
   function Avatar({ row }) {
     const [broken, setBroken] = React.useState(false);
     if (row.kind === "group" && row.images.length >= 2 && !broken) {
@@ -313,7 +318,7 @@ function createChatList({ redux, previews, selfId, balls }) {
         }
       },
       /* @__PURE__ */ React.createElement(Avatar, { row }),
-      /* @__PURE__ */ React.createElement("div", { className: "slick-cl__name" }, row.isPrivate ? /* @__PURE__ */ React.createElement(Icon, { d: ICONS.lock, size: 12 }) : null, /* @__PURE__ */ React.createElement("span", null, row.title), row.muted ? /* @__PURE__ */ React.createElement(Icon, { d: ICONS.mute, size: 12 }) : null),
+      /* @__PURE__ */ React.createElement("div", { className: "slick-cl__name" }, row.isPrivate ? /* @__PURE__ */ React.createElement(Glyph, { name: "lock", size: 16 }) : null, /* @__PURE__ */ React.createElement("span", null, row.title), row.muted ? /* @__PURE__ */ React.createElement(Glyph, { name: "notifications-off", size: 16 }) : null),
       /* @__PURE__ */ React.createElement("div", { className: "slick-cl__time" }, row.latest ? listTime(String(row.latest), now, locale()) : ""),
       /* @__PURE__ */ React.createElement("div", { className: "slick-cl__preview" }, row.sender ? /* @__PURE__ */ React.createElement("span", { className: "slick-cl__sender" }, row.sender, ": ") : null, row.preview?.text ?? ""),
       unread && badge ? /* @__PURE__ */ React.createElement("div", { className: `slick-cl__badge${row.muted && !row.mentions ? " slick-cl__badge--muted" : ""}` }, typeof badge === "number" && badge > 99 ? "99+" : badge) : null
@@ -406,7 +411,7 @@ function createChatList({ redux, previews, selfId, balls }) {
         title: T.compose,
         onClick: () => void redux.dispatchThunk("openComposerPage", {})
       },
-      /* @__PURE__ */ React.createElement(Icon, { d: ICONS.compose })
+      /* @__PURE__ */ React.createElement(Glyph, { name: "compose", size: 20 })
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -414,7 +419,7 @@ function createChatList({ redux, previews, selfId, balls }) {
         title: T.threads,
         onClick: () => void redux.dispatchThunk("openThreadsView")
       },
-      /* @__PURE__ */ React.createElement(Icon, { d: ICONS.threads })
+      /* @__PURE__ */ React.createElement(Glyph, { name: "threads", size: 20 })
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -422,7 +427,7 @@ function createChatList({ redux, previews, selfId, balls }) {
         title: T.drafts,
         onClick: () => void redux.dispatchThunk("navigateToDrafts")
       },
-      /* @__PURE__ */ React.createElement(Icon, { d: ICONS.drafts })
+      /* @__PURE__ */ React.createElement(Glyph, { name: "paper-plane", size: 20 })
     )), /* @__PURE__ */ React.createElement("div", { className: "slick-cl__folders", role: "tablist" }, FOLDERS.map((id2) => /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1350,25 +1355,27 @@ var chatListCss = `
   .p-ia4_sidebar_header { display: none !important; }
   .slick-cl__actions {
     position: fixed;
-    top: 6px;
+    top: 7px;
     left: var(--msgr-inset);
     z-index: 1001;
     display: flex;
     gap: 2px;
     -webkit-app-region: no-drag;
   }
+  /* Same box, ink and hover as Slack's own top-bar buttons (history, back, forward). */
   .slick-cl__icon {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     display: grid;
     place-items: center;
+    padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 4px;
     background: transparent;
-    color: var(--cl-dim);
+    color: var(--dt_color-theme-content-pry, var(--cl-fg));
     cursor: pointer;
   }
-  .slick-cl__icon:hover { background: var(--cl-hover); color: var(--cl-fg); }
+  .slick-cl__icon:hover { background: var(--dt_color-theme-surf-inv-pry, var(--cl-hover)); }
   .slick-cl__folders {
     display: flex;
     gap: 2px;
@@ -1568,11 +1575,14 @@ var Messenger = class extends import_slick.SlickPlugin {
       userName
     );
     this.previews = previews;
+    let slackIcon;
+    void this.api.waitForComponent("SvgIconPrimitive").then((icon) => slackIcon = icon);
     const ChatList = createChatList({
       redux: this.api.redux,
       previews,
       selfId: () => this.api.members.getCurrentMemberId(),
-      balls: !!this.config.ballAvatars
+      balls: !!this.config.ballAvatars,
+      slackIcon: () => slackIcon
     });
     this.api.patchComponent("ChannelSidebar", () => () => /* @__PURE__ */ React.createElement(ChatList, null));
     this.api.patchComponent(

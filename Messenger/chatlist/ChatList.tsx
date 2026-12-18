@@ -13,6 +13,8 @@ export type ChatListDeps = {
   selfId: () => string | undefined;
   /** Chats without a picture get a 3D ball with their initials instead of a flat tile. */
   balls: boolean;
+  /** Slack's own icon component, so our buttons use Slack's icon set. */
+  slackIcon?: () => React.ComponentType<{ name: string; size?: string }> | undefined;
 };
 
 type Kind = 'dm' | 'group' | 'channel';
@@ -76,15 +78,17 @@ const firstName = (m: any): string | undefined =>
   m?.profile?.first_name || (memberName(m) ? String(memberName(m)).split(' ')[0] : undefined);
 const avatar = (m: any): string | undefined => m?.profile?.image_72 || m?.profile?.image_48 || undefined;
 
-const ICONS = {
+// Fallbacks for when Slack's icon component can't be found; keys are Slack's icon names.
+const ICONS: Record<string, string> = {
   compose:
     'M17.3 3.3a1.8 1.8 0 0 1 2.55 0l.85.85a1.8 1.8 0 0 1 0 2.55l-8.6 8.6a1 1 0 0 1-.47.27l-3.4.85a.6.6 0 0 1-.73-.73l.85-3.4a1 1 0 0 1 .27-.47l8.68-8.52Zm1.48 1.06a.3.3 0 0 0-.42 0l-8.5 8.5-.45 1.78 1.78-.45 8.5-8.5a.3.3 0 0 0 0-.42l-.91-.91ZM4 6.75A1.75 1.75 0 0 1 5.75 5H11a.75.75 0 0 1 0 1.5H5.75a.25.25 0 0 0-.25.25v11.5c0 .14.11.25.25.25h11.5a.25.25 0 0 0 .25-.25V13a.75.75 0 0 1 1.5 0v5.25A1.75 1.75 0 0 1 17.25 20H5.75A1.75 1.75 0 0 1 4 18.25V6.75Z',
   threads:
     'M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9.6l-3.9 3.4A1 1 0 0 1 4 18.65V5.5Zm2.5-1a1 1 0 0 0-1 1v12.05l3.4-2.97a1 1 0 0 1 .66-.24h7.94a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-11Z',
-  drafts:
+  'paper-plane':
     'M3.4 3.3a.75.75 0 0 1 .82-.12l16.5 8a.75.75 0 0 1 0 1.36l-16.5 8a.75.75 0 0 1-1.04-.9L5.6 12 3.18 4.36a.75.75 0 0 1 .22-1.06ZM6.95 12.75l-1.9 6.03L18.04 12 5.05 5.22l1.9 6.03H13a.75.75 0 0 1 0 1.5H6.95Z',
   lock: 'M12 3a4 4 0 0 0-4 4v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a4 4 0 0 0-4-4Zm2.5 6h-5V7a2.5 2.5 0 0 1 5 0v2Z',
-  mute: 'M12 4a1 1 0 0 0-1.6-.8L6.7 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2.7l3.7 2.8A1 1 0 0 0 12 20V4Zm4.3 4.3a1 1 0 0 1 1.4 0L19 9.6l1.3-1.3a1 1 0 1 1 1.4 1.4L20.4 11l1.3 1.3a1 1 0 0 1-1.4 1.4L19 12.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3-1.3-1.3a1 1 0 0 1 0-1.4Z',
+  'notifications-off':
+    'M12 4a1 1 0 0 0-1.6-.8L6.7 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2.7l3.7 2.8A1 1 0 0 0 12 20V4Zm4.3 4.3a1 1 0 0 1 1.4 0L19 9.6l1.3-1.3a1 1 0 1 1 1.4 1.4L20.4 11l1.3 1.3a1 1 0 0 1-1.4 1.4L19 12.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3-1.3-1.3a1 1 0 0 1 0-1.4Z',
 };
 
 const Icon = ({ d, size = 18 }: { d: string; size?: number }) => (
@@ -95,7 +99,13 @@ const Icon = ({ d, size = 18 }: { d: string; size?: number }) => (
 
 const currentTeam = () => location.pathname.split('/')[2] ?? '';
 
-export function createChatList({ redux, previews, selfId, balls }: ChatListDeps) {
+export function createChatList({ redux, previews, selfId, balls, slackIcon }: ChatListDeps) {
+  function Glyph({ name, size }: { name: string; size: number }) {
+    const Native = slackIcon?.();
+    if (Native) return <Native name={name} size={String(size)} />;
+    return <Icon d={ICONS[name] ?? ''} size={size} />;
+  }
+
   function Avatar({ row }: { row: Row }) {
     const [broken, setBroken] = React.useState(false);
     if (row.kind === 'group' && row.images.length >= 2 && !broken) {
@@ -150,9 +160,9 @@ export function createChatList({ redux, previews, selfId, balls }: ChatListDeps)
       >
         <Avatar row={row} />
         <div className="slick-cl__name">
-          {row.isPrivate ? <Icon d={ICONS.lock} size={12} /> : null}
+          {row.isPrivate ? <Glyph name="lock" size={16} /> : null}
           <span>{row.title}</span>
-          {row.muted ? <Icon d={ICONS.mute} size={12} /> : null}
+          {row.muted ? <Glyph name="notifications-off" size={16} /> : null}
         </div>
         <div className="slick-cl__time">{row.latest ? listTime(String(row.latest), now, locale()) : ''}</div>
         <div className="slick-cl__preview">
@@ -278,21 +288,21 @@ export function createChatList({ redux, previews, selfId, balls }: ChatListDeps)
             title={T.compose}
             onClick={() => void redux.dispatchThunk('openComposerPage', {})}
           >
-            <Icon d={ICONS.compose} />
+            <Glyph name="compose" size={20} />
           </button>
           <button
             className="slick-cl__icon"
             title={T.threads}
             onClick={() => void redux.dispatchThunk('openThreadsView')}
           >
-            <Icon d={ICONS.threads} />
+            <Glyph name="threads" size={20} />
           </button>
           <button
             className="slick-cl__icon"
             title={T.drafts}
             onClick={() => void redux.dispatchThunk('navigateToDrafts')}
           >
-            <Icon d={ICONS.drafts} />
+            <Glyph name="paper-plane" size={20} />
           </button>
         </div>
         <div className="slick-cl__folders" role="tablist">

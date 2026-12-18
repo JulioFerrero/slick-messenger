@@ -394,25 +394,27 @@ export const chatListCss = `
   .p-ia4_sidebar_header { display: none !important; }
   .slick-cl__actions {
     position: fixed;
-    top: 6px;
+    top: 7px;
     left: var(--msgr-inset);
     z-index: 1001;
     display: flex;
     gap: 2px;
     -webkit-app-region: no-drag;
   }
+  /* Same box, ink and hover as Slack's own top-bar buttons (history, back, forward). */
   .slick-cl__icon {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     display: grid;
     place-items: center;
+    padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 4px;
     background: transparent;
-    color: var(--cl-dim);
+    color: var(--dt_color-theme-content-pry, var(--cl-fg));
     cursor: pointer;
   }
-  .slick-cl__icon:hover { background: var(--cl-hover); color: var(--cl-fg); }
+  .slick-cl__icon:hover { background: var(--dt_color-theme-surf-inv-pry, var(--cl-hover)); }
   .slick-cl__folders {
     display: flex;
     gap: 2px;
