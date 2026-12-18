@@ -335,7 +335,7 @@ export const composerCss = `
   /* Telegram's send button: a filled accent circle once there is something to send. */
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send:not([aria-disabled='true']):not(#slick-none) {
     background: var(--dt_color-theme-base-pry) !important;
-    color: #fff !important;
+    color: var(--msgr-on-accent) !important;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
   }
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send[aria-disabled='true']:not(#slick-none) {

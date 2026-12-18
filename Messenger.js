@@ -539,6 +539,9 @@ var glassPanel = (selector, margin) => `
 var COLUMN = "980px";
 var modeCss = `
   body {
+    /* Text on the accent: white on a dark accent, black on a light one (Slack themes can be either). */
+    --msgr-on-accent: oklch(from ${ACCENT} clamp(0, (0.7 - l) * 1000, 1) 0 0);
+    --msgr-on-accent-dim: oklch(from ${ACCENT} clamp(0, (0.7 - l) * 1000, 1) 0 0 / 0.68);
     --msgr-ink: 255 255 255;
     --msgr-surface: color-mix(in srgb, var(--dt_color-base-ter) 62%, transparent);
     --msgr-edges: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.07);
@@ -639,9 +642,9 @@ var glassCss = `
   .p-message_pane .slick-msgr-row .c-message_kit__gutter__right {
     box-shadow: var(--msgr-bubble-shadow);
   }
-  .p-message_pane .slick-msgr-own .c-message_kit__gutter__right { color: #fff; --msgr-own-fg: #fff; --msgr-time: rgb(255 255 255 / 0.68); }
+  .p-message_pane .slick-msgr-own .c-message_kit__gutter__right { color: var(--msgr-on-accent); --msgr-own-fg: var(--msgr-on-accent); --msgr-time: var(--msgr-on-accent-dim); }
   .p-message_pane { --msgr-own-tail: color-mix(in srgb, ${ACCENT} 78%, #000); }
-  .p-message_pane .slick-msgr-own .c-timestamp__label { color: rgb(255 255 255 / 0.68) !important; }
+  .p-message_pane .slick-msgr-own .c-timestamp__label { color: var(--msgr-on-accent-dim) !important; }
   .p-message_pane .c-message_kit__avatar img,
   .p-message_pane .c-message_kit__avatar .c-base_icon { border-radius: 50% !important; }
 
@@ -710,10 +713,10 @@ var glassCss = `
 
   .slick-cl__avatar, .slick-cl__avatar img { border-radius: 50% !important; }
   .slick-cl__row--active { background: ${ACCENT} !important; }
-  .slick-cl__row--active, .slick-cl__row--active .slick-cl__time, .slick-cl__row--active .slick-cl__preview, .slick-cl__row--active .slick-cl__sender { color: #fff !important; }
+  .slick-cl__row--active, .slick-cl__row--active .slick-cl__time, .slick-cl__row--active .slick-cl__preview, .slick-cl__row--active .slick-cl__sender { color: var(--msgr-on-accent) !important; }
   .slick-cl__badge { background: var(--msgr-badge, ${ACCENT}) !important; color: var(--msgr-badge-fg, #fff) !important; }
   .slick-cl__badge--muted { background: color-mix(in srgb, var(--cl-fg) 28%, transparent) !important; }
-  .slick-cl__row--active .slick-cl__badge { background: #fff !important; color: ${ACCENT} !important; }
+  .slick-cl__row--active .slick-cl__badge { background: var(--msgr-on-accent) !important; color: ${ACCENT} !important; }
   .slick-cl__folders {
     margin: 10px 8px 4px;
     padding: 3px;
@@ -1315,7 +1318,7 @@ var composerCss = `
   /* Telegram's send button: a filled accent circle once there is something to send. */
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send:not([aria-disabled='true']):not(#slick-none) {
     background: var(--dt_color-theme-base-pry) !important;
-    color: #fff !important;
+    color: var(--msgr-on-accent) !important;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
   }
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send[aria-disabled='true']:not(#slick-none) {
