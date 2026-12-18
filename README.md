@@ -35,7 +35,8 @@ Slick applies a theme only while Slack is in its mode. Without a theme, the plug
 
 ## What it changes
 
-- **Bubbles:** yours on the right, everyone else's on the left, the time in the corner, reactions inside.
+- **Bubbles:** Telegram-style tails, yours on the right, everyone else's on the left, the time in the corner, reactions inside.
+- **Pills:** a floating header, folders, search and a one-row composer whose send button fills in when there is something to send.
 - **One chat list:** newest first, with the last message, unread badges and All, Unread, Direct and Channels folders.
 - **Media:** big photos and videos, as on a phone; join, leave and topic notices become small pills.
 - **Avatars:** 3D balls with initials for people without a photo and for channels.

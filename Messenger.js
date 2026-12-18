@@ -513,7 +513,7 @@ var glassPanel = (selector, margin) => `
     position: relative;
     isolation: isolate;
     margin: ${margin};
-    border-radius: 18px;
+    border-radius: 26px;
     overflow: hidden;
     background: transparent !important;
     box-shadow: ${LIFT};
@@ -577,7 +577,7 @@ var glassCss = `
     margin: 6px auto 4px;
     left: 0;
     right: 0;
-    border-radius: 16px;
+    border-radius: 999px;
     border: 0 !important;
   }
   .p-view_contents--primary .p-view_header { border-bottom: 0 !important; }
@@ -590,7 +590,7 @@ var glassCss = `
     max-width: ${COLUMN};
     margin-inline: auto;
     padding: 4px 8px;
-    border-radius: 14px;
+    border-radius: 999px;
     background: ${SHEEN}, color-mix(in srgb, var(--dt_color-base-pry) 72%, transparent) !important;
   }
   .p-view_contents--primary [data-qa='channel_tab_bar'] [role='tab']:not(#slick-none) {
@@ -615,12 +615,13 @@ var glassCss = `
     box-shadow: var(--msgr-bubble-shadow);
   }
   .p-message_pane .slick-msgr-own .c-message_kit__gutter__right { color: #fff; --msgr-own-fg: #fff; --msgr-time: rgb(255 255 255 / 0.68); }
+  .p-message_pane { --msgr-own-tail: color-mix(in srgb, ${ACCENT} 78%, #000); }
   .p-message_pane .slick-msgr-own .c-timestamp__label { color: rgb(255 255 255 / 0.68) !important; }
   .p-message_pane .c-message_kit__avatar img,
   .p-message_pane .c-message_kit__avatar .c-base_icon { border-radius: 50% !important; }
 
   .p-top_nav__search__container {
-    border-radius: 14px !important;
+    border-radius: 999px !important;
     background: rgb(var(--msgr-ink) / 0.09) !important;
     box-shadow: inset 0 0 0 1px rgb(var(--msgr-ink) / 0.06);
   }
@@ -679,7 +680,7 @@ var glassCss = `
   }
   .p-threads_view .p-multi_thread_background .c-message_kit__background:not(.c-message_kit__background--hovered):not(#slick-none) { background: transparent !important; }
   .p-view_contents--secondary .p-threads_footer__input .p-message_input__input_container_unstyled { ${GLASS} border: 0 !important; }
-  .p-top_nav__search { border-radius: 14px !important; }
+  .p-top_nav__search { border-radius: 999px !important; }
 
   .slick-cl__avatar, .slick-cl__avatar img { border-radius: 50% !important; }
   .slick-cl__row--active { background: ${ACCENT} !important; }
@@ -692,7 +693,7 @@ var glassCss = `
     padding: 3px;
     gap: 0;
     border: 0;
-    border-radius: 14px;
+    border-radius: 999px;
     background: rgb(var(--msgr-ink) / 0.06);
     overflow-x: auto;
     scrollbar-width: none;
@@ -701,7 +702,7 @@ var glassCss = `
     flex: 1 0 auto;
     padding: 6px 8px;
     border: 0 !important;
-    border-radius: 11px;
+    border-radius: 999px;
     white-space: nowrap;
   }
   .slick-cl__folder--on { background: rgb(var(--msgr-ink) / 0.1); color: var(--cl-fg); }
@@ -963,6 +964,9 @@ var PreviewStore = class {
 var PANE = ".p-message_pane";
 var ROW = `${PANE} .slick-msgr-row`;
 var OWN = `${PANE} .slick-msgr-own`;
+var TAILED_ONLY = ".slick-msgr-first:not(.slick-msgr-media):not(.slick-msgr-service)";
+var TAILED = `${ROW}${TAILED_ONLY}`;
+var TAIL = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 17"><path d="M6 17H0V0c.193 2.84.876 5.767 2.05 8.782.904 2.325 2.446 4.485 4.625 6.48A1 1 0 016 17z"/></svg>')}`;
 var OTHER = `${PANE} .slick-msgr-other`;
 var DM = `${PANE} .slick-msgr-dm`;
 var PHOTO = `${PANE} .slick-msgr-photo`;
@@ -981,7 +985,7 @@ var bubbleCss = `
   ${ROW}.c-message_kit__background:not(#slick-none) { padding: 1px 0 !important; background: transparent !important; }
   ${ROW}.slick-msgr-first { margin-top: 8px; }
   ${ROW} .c-message_kit__hover, ${ROW} .c-message_kit__actions { background: transparent !important; }
-  ${ROW} .c-message_kit__gutter { align-items: flex-end; padding: 0 16px !important; gap: 8px; --msgr-fs: 1em; }
+  ${ROW} .c-message_kit__gutter { align-items: flex-end; padding: 0 16px !important; gap: 10px; --msgr-fs: 1em; }
 
   ${ROW} .c-message_kit__gutter__right {
     position: relative;
@@ -994,16 +998,32 @@ var bubbleCss = `
     /* Spaces and <br>s between the parts would take a line; children get the size back from --msgr-fs, set a level up (1em here would be 0). */
     font-size: 0;
     margin: 0 !important;
-    padding: 6px 12px 7px !important;
-    border-radius: 16px;
+    padding: 6px 11px 7px !important;
+    border-radius: 15px;
     background: var(--msgr-other);
   }
+  ${ROW} .p-rich_text_block { line-height: 1.375 !important; }
+  ${ROW} .p-rich_text_block :is(.p-rich_text_section, li, blockquote) { line-height: inherit !important; }
+  /* Telegram's tail, on the first bubble of a group: the one next to the avatar. */
+  ${TAILED} .c-message_kit__gutter__right::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 9px;
+    height: 17px;
+    -webkit-mask: url("${TAIL}") center / 100% 100% no-repeat;
+    mask: url("${TAIL}") center / 100% 100% no-repeat;
+  }
+  ${OTHER}${TAILED_ONLY} .c-message_kit__gutter__right { border-bottom-left-radius: 0; }
+  ${OTHER}${TAILED_ONLY} .c-message_kit__gutter__right::before { left: -9px; background: var(--msgr-other); transform: scaleX(-1); }
+  ${OWN}${TAILED_ONLY} .c-message_kit__gutter__right { border-bottom-right-radius: 0; }
+  ${OWN}${TAILED_ONLY} .c-message_kit__gutter__right::before { right: -9px; background: var(--msgr-own-tail, var(--msgr-own)); }
   ${ROW} .c-message_kit__gutter__right > *, ${ROW} .c-message_kit__gutter__right > .slick-ignore-time > * { font-size: var(--msgr-fs); }
   ${OWN} .c-message_kit__gutter { flex-direction: row-reverse; }
   ${OWN} .c-message_kit__gutter__left { display: none; }
   ${OWN} .c-message_kit__gutter__right { background: var(--msgr-own); margin-left: auto; }
-  ${OTHER}.slick-msgr-first .c-message_kit__gutter__right { border-top-left-radius: 6px; }
-  ${OWN}.slick-msgr-first .c-message_kit__gutter__right { border-top-right-radius: 6px; }
+  ${OTHER}:not(.slick-msgr-first) .c-message_kit__gutter__right { border-top-left-radius: 6px; }
+  ${OWN}:not(.slick-msgr-first) .c-message_kit__gutter__right { border-top-right-radius: 6px; }
 
   ${ROW} .c-message_kit__gutter__left { align-self: flex-start; }
   ${ROW}:not(.slick-msgr-first) .c-message_kit__gutter__left .c-timestamp { display: none; }
@@ -1241,13 +1261,14 @@ var SEND_ICON = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 var composerCss = `
   .p-message_input__input_container_unstyled.c-wysiwyg_container {
-    border-radius: 22px !important;
+    padding: 4px !important;
+    border-radius: 24px !important;
     border-color: transparent !important;
     background: color-mix(in srgb, var(--dt_color-content-pry) 7%, var(--dt_color-base-pry)) !important;
     box-shadow: 0 1px 6px rgb(0 0 0 / 0.18);
   }
   .p-message_input__input_container_unstyled .c-wysiwyg_container__formatting {
-    border-radius: 22px 22px 0 0 !important;
+    border-radius: 20px 20px 0 0 !important;
     background: transparent !important;
     padding-left: 8px;
   }
@@ -1257,12 +1278,23 @@ var composerCss = `
     gap: 2px;
   }
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send:not(#slick-none) {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     display: grid;
     place-items: center;
     border-radius: 50% !important;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  /* Telegram's send button: a filled accent circle once there is something to send. */
+  .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send:not([aria-disabled='true']):not(#slick-none) {
+    background: var(--dt_color-theme-base-pry) !important;
+    color: #fff !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send[aria-disabled='true']:not(#slick-none) {
+    background: transparent !important;
+    color: var(--dt_color-content-ter, currentColor) !important;
   }
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send svg,
   .p-message_input__input_container_unstyled .c-wysiwyg_container__button--send::after { display: none; }
@@ -1359,12 +1391,12 @@ var chatListCss = `
   .slick-cl__list { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 6px 6px 12px; }
   .slick-cl__row {
     display: grid;
-    grid-template-columns: 46px minmax(0, 1fr) auto;
-    grid-template-rows: 23px 23px;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    grid-template-rows: 27px 27px;
     column-gap: 10px;
     align-items: center;
-    padding: 8px;
-    border-radius: 14px;
+    padding: 9px;
+    border-radius: 22px;
     cursor: pointer;
     outline: none;
   }
@@ -1374,12 +1406,12 @@ var chatListCss = `
   .slick-cl__avatar {
     grid-row: 1 / span 2;
     position: relative;
-    width: 46px;
-    height: 46px;
+    width: 54px;
+    height: 54px;
     border-radius: 14px;
   }
   .slick-cl__avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; }
-  .slick-cl__avatar--pair img { position: absolute; width: 32px; height: 32px; border-radius: 10px; }
+  .slick-cl__avatar--pair img { position: absolute; width: 38px; height: 38px; border-radius: 10px; }
   .slick-cl__avatar--pair img:first-child { top: 0; left: 0; }
   .slick-cl__avatar--pair img:last-child { right: 0; bottom: 0; box-shadow: 0 0 0 2px var(--dt_color-theme-base-inv-pry, #222); }
   .slick-cl__avatar--tile {
@@ -1387,7 +1419,7 @@ var chatListCss = `
     place-items: center;
     color: #fff;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 19px;
     letter-spacing: 0.02em;
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
   }
@@ -1396,8 +1428,8 @@ var chatListCss = `
     position: absolute;
     right: -1px;
     bottom: -1px;
-    width: 11px;
-    height: 11px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: #4cc76a;
     box-shadow: 0 0 0 2.5px var(--dt_color-theme-base-inv-pry, #222);
@@ -1407,7 +1439,7 @@ var chatListCss = `
     align-items: center;
     gap: 4px;
     min-width: 0;
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 600;
   }
   .slick-cl__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1416,7 +1448,7 @@ var chatListCss = `
   .slick-cl__row--unread .slick-cl__time { color: var(--dt_color-theme-base-pry); }
   .slick-cl__preview {
     min-width: 0;
-    font-size: 13.5px;
+    font-size: 15px;
     color: var(--cl-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1425,10 +1457,10 @@ var chatListCss = `
   .slick-cl__sender { color: var(--cl-fg); }
   .slick-cl__badge {
     justify-self: end;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 10px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 11px;
     display: grid;
     place-items: center;
     background: color-mix(in srgb, var(--dt_color-theme-base-pry) 85%, #fff);
